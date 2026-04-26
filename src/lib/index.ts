@@ -7,6 +7,7 @@ import LoginForm from './components/LoginForm.svelte';
 import RegisterForm from './components/RegisterForm.svelte';
 import PublicationForm from './components/PublicationForm.svelte';
 import PublicationFilter from './components/PublicationFilter.svelte';
+import TagCloud from './components/TagCloud.svelte';
 
 export {
 	Header,
@@ -16,5 +17,6 @@ export {
 	LoginForm,
 	RegisterForm,
 	PublicationForm,
-	PublicationFilter
+	PublicationFilter,
+	TagCloud
 };
