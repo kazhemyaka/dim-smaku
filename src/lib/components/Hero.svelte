@@ -73,7 +73,7 @@
 	{/if}
 	<div
 		class={cn(
-			'relative z-10 container mx-auto flex flex-col gap-4 py-10 text-center lg:text-left',
+			'relative z-10 container mx-auto flex flex-col items-center gap-4 py-10 text-center lg:items-start lg:text-left',
 			imageUrl && 'text-white'
 		)}
 	>

@@ -1,6 +1,6 @@
 import { sql } from '$lib/server/db';
 import type { Actions, PageServerLoad } from './$types';
-import { fail, error } from '@sveltejs/kit';
+import { fail, error, redirect } from '@sveltejs/kit';
 import { getPublicationByPath } from '$lib/publications';
 import { parseTags, loadPublicationTags, syncPublicationTags } from '$lib/server/publications';
 import { requireAdmin } from '$lib/server/authMiddleware';

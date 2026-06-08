@@ -28,7 +28,7 @@
 {#if visible}
 	<form
 		method="GET"
-		class="grid grid-cols-1 gap-4 rounded-lg border bg-card p-4 md:grid-cols-4 md:items-end"
+		class="w-full grid grid-cols-1 gap-4 rounded-lg border bg-card p-4 md:grid-cols-4 md:items-end"
 	>
 		<div class="flex flex-col gap-1 md:col-span-2">
 			<Label.Label for="q">Пошук</Label.Label>

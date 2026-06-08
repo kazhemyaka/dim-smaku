@@ -25,11 +25,11 @@
 </script>
 
 {#snippet header()}
-	<div class="flex items-center justify-between">
-		<h1 class="mb-2 flex items-center gap-3 text-3xl font-bold">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h1 class="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
 			{title()}
 			<Select.Root type="single" bind:value={selectedType} name="publication_type">
-				<Select.Trigger class="py-6 text-3xl">
+				<Select.Trigger class="py-4 text-2xl sm:py-6 sm:text-3xl">
 					{selectedTypeLabel}
 				</Select.Trigger>
 				<Select.Content>
@@ -43,7 +43,7 @@
 				</Select.Content>
 			</Select.Root>
 		</h1>
-		<Button type="submit">
+		<Button type="submit" class="shrink-0">
 			<Plus />
 			Створити
 		</Button>

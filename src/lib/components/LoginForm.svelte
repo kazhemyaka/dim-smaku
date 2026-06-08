@@ -16,7 +16,7 @@
 	const { form }: { form?: LoginFormData | null } = $props();
 </script>
 
-<Card.Root class="w-87.5">
+<Card.Root class="w-full max-w-88">
 	<Card.Header class="space-y-1">
 		<Card.Title class="text-2xl">Вхід</Card.Title>
 	</Card.Header>

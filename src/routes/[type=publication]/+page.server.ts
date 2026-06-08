@@ -16,6 +16,8 @@ const sortConfig = {
 	title_desc: 'p.title DESC'
 } as const;
 
+const PAGE_SIZE = 9;
+
 type SortKey = keyof typeof sortConfig;
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -29,7 +31,9 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const search = (url.searchParams.get('q') ?? '').trim();
 	const selectedTag = (url.searchParams.get('tag') ?? '').trim();
 	const sortParam = (url.searchParams.get('sort') ?? 'newest').trim();
+	const requestedPage = Number.parseInt(url.searchParams.get('page') ?? '1', 10);
 	const sort = sortParam in sortConfig ? (sortParam as SortKey) : 'newest';
+	const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
 	const tags = await sql`
 		SELECT DISTINCT t.slug, t.name
@@ -37,6 +41,33 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		JOIN ${sql.unsafe(tagConfig.joinTable)} pt ON pt.tag_id = t.id
 		ORDER BY t.name ASC
 	`;
+
+	const totalRows = (await sql`
+		SELECT COUNT(*)::int AS total
+		FROM ${sql.unsafe(publication.table)} p
+		WHERE
+			(${search ? sql`p.title ILIKE ${`%${search}%`}` : sql`TRUE`})
+			AND (
+				${
+					selectedTag
+						? sql`
+						EXISTS (
+							SELECT 1
+							FROM ${sql.unsafe(tagConfig.joinTable)} pt_filter
+							JOIN tags t_filter ON t_filter.id = pt_filter.tag_id
+							WHERE pt_filter.${sql.unsafe(tagConfig.foreignKey)} = p.id
+							AND t_filter.slug = ${selectedTag}
+						)
+					`
+						: sql`TRUE`
+				}
+			)
+	`) as { total: number }[];
+
+	const totalItems = totalRows[0]?.total ?? 0;
+	const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+	const currentPage = Math.min(page, totalPages);
+	const offset = (currentPage - 1) * PAGE_SIZE;
 
 	const items = await sql`
         SELECT
@@ -72,9 +103,11 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 				}
 			)
 		ORDER BY ${sql.unsafe(sortConfig[sort])}
+		LIMIT ${PAGE_SIZE}
+		OFFSET ${offset}
     `;
 
-	if (!search && !selectedTag && (!items || items.length === 0)) {
+	if (!search && !selectedTag && totalItems === 0) {
 		throw error(404, `${publication.listTitle} не знайдено`);
 	}
 
@@ -98,6 +131,12 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		tags,
 		title: publication.listTitle,
 		singularType: publication.singular,
+		pagination: {
+			page: currentPage,
+			pageSize: PAGE_SIZE,
+			totalItems,
+			totalPages
+		},
 		filters: {
 			q: search,
 			tag: selectedTag,

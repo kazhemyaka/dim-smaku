@@ -2,8 +2,31 @@ import type { PageServerLoad } from './$types';
 import { sql } from '$lib/server/db';
 import { requireAuth } from '$lib/server/authMiddleware';
 
-export const load: PageServerLoad = async ({ locals }) => {
+const PAGE_SIZE = 9;
+
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const user = requireAuth(locals);
+	const requestedPage = Number.parseInt(url.searchParams.get('page') ?? '1', 10);
+	const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+
+	const totalRows = (await sql`
+		SELECT COUNT(*)::int AS total
+		FROM favorites f
+		LEFT JOIN recipes r ON f.publication_type = 'recipe' AND r.id = f.publication_id
+		LEFT JOIN articles a ON f.publication_type = 'article' AND a.id = f.publication_id
+		LEFT JOIN guides g ON f.publication_type = 'guide' AND g.id = f.publication_id
+		WHERE f.user_id = ${user.userId}
+			AND (
+				(f.publication_type = 'recipe' AND r.id IS NOT NULL)
+				OR (f.publication_type = 'article' AND a.id IS NOT NULL)
+				OR (f.publication_type = 'guide' AND g.id IS NOT NULL)
+			)
+	`) as { total: number }[];
+
+	const totalItems = totalRows[0]?.total ?? 0;
+	const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+	const currentPage = Math.min(page, totalPages);
+	const offset = (currentPage - 1) * PAGE_SIZE;
 
 	const items = await sql`
 		SELECT
@@ -64,10 +87,18 @@ export const load: PageServerLoad = async ({ locals }) => {
 				OR (f.publication_type = 'guide' AND g.id IS NOT NULL)
 			)
 		ORDER BY f.created_at DESC
+		LIMIT ${PAGE_SIZE}
+		OFFSET ${offset}
 	`;
 
 	return {
 		items,
+		pagination: {
+			page: currentPage,
+			pageSize: PAGE_SIZE,
+			totalItems,
+			totalPages
+		},
 		isAuthenticated: true
 	};
 };

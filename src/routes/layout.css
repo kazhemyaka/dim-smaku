@@ -120,6 +120,9 @@
 	body {
 		@apply bg-background font-sans text-foreground antialiased;
 	}
+	.container {
+		padding-inline: 1rem;
+	}
 	h1,
 	h2,
 	h3,

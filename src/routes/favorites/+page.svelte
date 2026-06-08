@@ -2,8 +2,31 @@
 	import { RecipeArticleCard } from '$lib';
 	import { Heart } from '@lucide/svelte';
 	import type { PageData } from './$types';
+	import Pagination from '$lib/components/Pagination.svelte';
 
-	const { data }: { data: PageData } = $props();
+	interface Props {
+		data: PageData & {
+			pagination: {
+				page: number;
+				pageSize: number;
+				totalItems: number;
+				totalPages: number;
+			};
+		};
+	}
+
+	const { data }: Props = $props();
+
+	const createPageHref = (page: number) => {
+		const params = new URLSearchParams();
+
+		if (page > 1) {
+			params.set('page', String(page));
+		}
+
+		const query = params.toString();
+		return query ? `?${query}` : '?';
+	};
 </script>
 
 <main class="container mx-auto flex flex-col gap-8 py-8">
@@ -30,4 +53,10 @@
 			{/each}
 		{/if}
 	</div>
+
+	<Pagination
+		page={data.pagination.page}
+		totalPages={data.pagination.totalPages}
+		getHref={createPageHref}
+	/>
 </main>

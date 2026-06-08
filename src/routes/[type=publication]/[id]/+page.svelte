@@ -23,7 +23,7 @@
 		isFavorite={data.isAuthenticated ? data.isFavorite : undefined}
 		tags={data.publication.tags || []}
 	/>
-	<section class="container! mx-auto prose py-8 lg:prose-xl">
+	<section class="container! mx-auto prose px-4 py-8 lg:prose-xl">
 		{@html data.publication.html_content}
 	</section>
 	{#if data.isAdmin}
